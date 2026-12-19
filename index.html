@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>退休不退嘴協會 ✕ 警界榮退特考（一鍵登入＋單一房間 QR）</title>
+  <title>退休不退嘴協會 ✕ 警界榮退特考（數字房號＋先報到後開考＋最終排名）</title>
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
   <style>
     :root {
@@ -13,7 +13,6 @@
       --gold: #eab308;
       --gold-light: #fef08a;
       --text-main: #f8fafc;
-      --text-muted: #a1a1aa;
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
@@ -34,10 +33,10 @@
       box-shadow: 0 6px 20px rgba(0,0,0,0.55);
     }
     .header-inner {
-      max-width: 960px; margin: 0 auto;
+      max-width: 980px; margin: 0 auto;
       display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
     }
-    .brand { font-size: 18px; font-weight: 900; color: var(--gold-light); display: flex; align-items: center; gap: 8px; }
+    .brand { font-size: 17px; font-weight: 900; color: var(--gold-light); display: flex; align-items: center; gap: 8px; }
     .badge {
       background: var(--gold); color: #450a0a; font-size: 12px; font-weight: 900;
       padding: 3px 9px; border-radius: 6px; white-space: nowrap;
@@ -48,14 +47,14 @@
       padding: 8px 12px; font-size: 14px; font-weight: 800; cursor: pointer;
     }
     .nav-btn.gold { background: var(--gold); color: #450a0a; }
-    main { flex: 1; width: 100%; max-width: 960px; margin: 0 auto; padding: 14px 12px 32px; }
+    main { flex: 1; width: 100%; max-width: 980px; margin: 0 auto; padding: 14px 12px 36px; }
     .card {
       background: linear-gradient(155deg, #222229 0%, #151519 100%);
       border: 2px solid var(--gold); border-radius: 22px; padding: 20px;
       box-shadow: 0 12px 30px rgba(0,0,0,0.65);
     }
     .gold-title {
-      margin: 4px 0 8px; font-size: clamp(26px, 5vw, 40px); font-weight: 900; text-align: center;
+      margin: 4px 0 8px; font-size: clamp(25px, 5vw, 38px); font-weight: 900; text-align: center;
       background: linear-gradient(180deg, #fef9c3 0%, #facc15 55%, #ca8a04 100%);
       -webkit-background-clip: text; -webkit-text-fill-color: transparent;
     }
@@ -64,7 +63,7 @@
     .row > * { flex: 1 1 160px; }
     input {
       width: 100%; background: #26262b; color: #fff; border: 1px solid #52525b;
-      border-radius: 12px; padding: 11px 12px; font-size: 15px; font-weight: 700;
+      border-radius: 12px; padding: 11px 12px; font-size: 16px; font-weight: 800;
     }
     .btn {
       width: 100%; border-radius: 14px; padding: 13px 16px; font-size: 17px; font-weight: 900;
@@ -101,6 +100,19 @@
       background: #2a0d0d; border: 2px solid var(--gold); border-radius: 16px;
       padding: 14px; margin-top: 12px; font-size: 17px; font-weight: 800; color: #fef9c3;
     }
+    .wait-box {
+      background: #1c1917; border: 2px dashed var(--gold); border-radius: 18px;
+      padding: 26px 16px; text-align: center; margin: 12px 0;
+    }
+    .rank-list { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
+    .rank-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      background: #18181b; border: 1px solid rgba(250, 204, 21, 0.45);
+      border-radius: 16px; padding: 14px 16px; font-size: 18px; font-weight: 900;
+    }
+    .rank-item.top1 { background: linear-gradient(90deg, #713f12 0%, #27272a 100%); border-color: #fef08a; }
+    .rank-item.top2 { background: linear-gradient(90deg, #3f3f46 0%, #18181b 100%); border-color: #e4e4e7; }
+    .rank-item.top3 { background: linear-gradient(90deg, #7c2d12 0%, #18181b 100%); border-color: #fdba74; }
     .lyrics-box {
       background: #09090b; border: 2px solid #dc2626; border-radius: 20px;
       padding: 24px 16px; text-align: center; font-size: clamp(22px, 5vw, 32px);
@@ -118,115 +130,147 @@
   <header>
     <div class="header-inner">
       <div class="brand">
-        <span class="badge">一鍵登入</span>
+        <span class="badge">數字房號</span>
         <span>退休不退嘴協會榮退特考</span>
       </div>
       <div class="row" style="flex:0 0 auto;">
-        <button class="nav-btn" onclick="switchView('setup')">📱 房間 QR</button>
+        <button class="nav-btn" onclick="switchView('setup')">🔢 報到／QR</button>
         <button class="nav-btn" onclick="switchView('host')">🎛 主持人</button>
-        <button class="nav-btn gold" onclick="switchView('player')">✍️ 考生作答</button>
+        <button class="nav-btn gold" onclick="switchView('player')">✍️ 考生區</button>
+        <button class="nav-btn" onclick="switchView('leaderboard')">🏆 排名</button>
         <button class="nav-btn" onclick="switchView('singing')">🎤 校歌</button>
       </div>
     </div>
   </header>
 
   <main>
-    <!-- 單一房間設定＋QR＋一鍵登入 -->
+    <!-- 1. 迎賓報到／數字房號／QR（掃碼先停在這裡，不直接爆雷出題） -->
     <section id="view-setup" class="card">
-      <h1 class="gold-title">掃碼即進・點外號就登入</h1>
-      <div class="status-line" style="text-align:center;margin-bottom:12px;" id="connStatus">連線狀態：準備中</div>
+      <h1 class="gold-title">輸入數字房號或掃 QR 報到</h1>
+      <div class="status-line" style="text-align:center;margin-bottom:12px;" id="connStatus">連線狀態：先確認人數報到，再由主持人正式開考</div>
 
       <div class="grid-2">
         <div>
           <div class="box">
-            <div style="font-weight:900;color:var(--gold-light);margin-bottom:8px;">單一房間代碼（免帳號密碼）</div>
+            <div style="font-weight:900;color:var(--gold-light);margin-bottom:8px;">數字房間號碼（免帳號登入）</div>
             <div class="row">
-              <input id="roomInput" type="text" maxlength="16" value="RET-888" oninput="refreshRoom()" />
-              <button class="nav-btn gold" style="flex:0 0 auto;" onclick="randomRoom()">🎲 換房號</button>
+              <input id="roomInput" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="8" value="888" oninput="refreshRoom()" />
+              <button class="nav-btn gold" style="flex:0 0 auto;" onclick="randomRoom()">🎲 換數字</button>
             </div>
             <div class="row" style="margin-top:10px;">
-              <button class="btn btn-gold" onclick="startHostRoom()">🚀 我是主持人（開房＋同步）</button>
-              <button class="btn btn-dark" onclick="copyShareUrl()">📋 複製考生連結</button>
+              <button class="btn btn-gold" onclick="startHostRoom()">🚀 主持人開房（等大家進來）</button>
+              <button class="btn btn-dark" onclick="copyShareUrl()">📋 複製報到連結</button>
             </div>
           </div>
 
           <div class="box">
-            <div style="font-weight:900;color:var(--gold-light);margin-bottom:8px;">一鍵選外號登入（13 位預設）</div>
+            <div style="font-weight:900;color:var(--gold-light);margin-bottom:8px;">一鍵選外號報到（13 位預設）</div>
             <div class="chip-row" id="quickLoginChips"></div>
             <div class="row" style="margin-top:10px;">
               <input id="nickInput" type="text" maxlength="12" placeholder="或輸入自訂暱稱（可留空）" />
-              <button class="btn btn-red" style="flex:0 0 auto;width:auto;" onclick="joinAsPlayer()">直接進房</button>
+              <button class="btn btn-red" style="flex:0 0 auto;width:auto;" onclick="joinAsPlayer()">確認報到進房</button>
             </div>
           </div>
         </div>
 
         <div class="qr-box">
-          <div style="font-weight:900;margin-bottom:8px;">大家掃這張 QR 進同一個房間</div>
+          <div style="font-weight:900;margin-bottom:8px;">掃 QR 或輸入數字進同房</div>
           <img id="qrImg" alt="考場 QR Code" />
           <div id="shareUrlText" style="margin-top:8px;font-size:12px;word-break:break-all;color:#374151;font-weight:700;"></div>
         </div>
       </div>
     </section>
 
-    <!-- 主持人控場 -->
+    <!-- 2. 主持人控場（先點名確認人數 → 正式開始考題 → 結算排名） -->
     <section id="view-host" class="card hidden">
       <div class="row" style="justify-content:space-between;margin-bottom:10px;">
         <div>
-          <span class="badge" id="hostRoomBadge">房間：RET-888</span>
+          <span class="badge" id="hostRoomBadge">房號：888</span>
+          <span class="badge" id="hostPhaseBadge" style="margin-left:6px;">階段：等待報到</span>
           <span class="badge" id="hostQBadge" style="margin-left:6px;">第 1/7 題・100 分</span>
         </div>
-        <span class="status-line" id="hostPeers">已連線：0 人</span>
+        <span class="status-line" id="hostPeers">已報到：0 人</span>
       </div>
 
-      <h2 id="hostQTitle" style="margin:0 0 12px;font-size:clamp(21px,4.5vw,30px);font-weight:900;"></h2>
-      <div class="grid-2" id="hostOpts"></div>
+      <div id="hostLobbyBox" class="wait-box">
+        <div style="font-size:24px;font-weight:900;color:var(--gold-light);">📋 人數確認中（尚未出題）</div>
+        <div style="margin-top:8px;color:#e4e4e7;">請大家輸入房號 <b><span id="hostLobbyRoom">888</span></b> 或掃 QR 報到，確認人數到齊後再按下方開始考題。</div>
+        <div style="margin-top:16px;">
+          <button class="btn btn-gold" style="max-width:340px;margin:0 auto;" onclick="hostStartQuiz()">🎬 人數到齊，正式開始考題！</button>
+        </div>
+      </div>
+
+      <div id="hostQuizBox" class="hidden">
+        <h2 id="hostQTitle" style="margin:0 0 12px;font-size:clamp(21px,4.5vw,30px);font-weight:900;"></h2>
+        <div class="grid-2" id="hostOpts"></div>
+        <div id="hostNote" class="note-box hidden"></div>
+        <div class="grid-2" style="margin-top:12px;">
+          <button class="btn btn-dark" onclick="hostStep(-1)">⬅ 上一題</button>
+          <button class="btn btn-gold" id="hostNextBtn" onclick="hostNextAction()">下一題（同步考生）➡</button>
+        </div>
+      </div>
 
       <div class="box">
         <div class="row" style="justify-content:space-between;margin-bottom:8px;">
-          <strong>👥 現場名單（點選加本題分數）</strong>
-          <button class="nav-btn gold" onclick="hostReveal(true)">💡 公佈正解並同步</button>
+          <strong>👥 已報到名單與即時分數（點選可手動加本題分）</strong>
+          <div class="row" style="flex:0 0 auto;">
+            <button class="nav-btn" onclick="hostBackToLobby()">↩ 回報到點名</button>
+            <button class="nav-btn gold" onclick="hostReveal(true)">💡 公佈正解並同步</button>
+            <button class="nav-btn gold" onclick="hostFinishQuiz()">🏆 公布最終排名</button>
+          </div>
         </div>
         <div class="chip-row" id="hostRoster"></div>
       </div>
-
-      <div id="hostNote" class="note-box hidden"></div>
-
-      <div class="grid-2" style="margin-top:12px;">
-        <button class="btn btn-dark" onclick="hostStep(-1)">⬅ 上一題</button>
-        <button class="btn btn-gold" id="hostNextBtn" onclick="hostNextAction()">下一題（同步考生）➡</button>
-      </div>
     </section>
 
-    <!-- 考生作答 -->
+    <!-- 3. 考生作答區（報到後先等主持人開考，開考才顯示題目） -->
     <section id="view-player" class="card hidden">
       <div class="row" style="justify-content:space-between;margin-bottom:10px;">
-        <span class="badge" id="playerRoomBadge">房間：RET-888</span>
+        <span class="badge" id="playerRoomBadge">房號：888</span>
         <span class="badge" id="playerScoreBadge">我的分數：0 分</span>
       </div>
-      <div class="status-line" style="margin-bottom:8px;" id="playerSyncState">等待主持人同步題目…</div>
+      <div class="status-line" style="margin-bottom:8px;" id="playerSyncState">等待主持人開房與同步…</div>
 
       <div class="box" style="margin-top:0;">
         <div class="row">
-          <input id="playerNick" type="text" maxlength="12" placeholder="匿名暱稱" />
+          <input id="playerNick" type="text" maxlength="12" placeholder="你的外號或暱稱" />
           <button class="nav-btn gold" style="flex:0 0 auto;" onclick="updatePlayerNick()">更新暱稱</button>
         </div>
       </div>
 
-      <div style="font-weight:900;color:var(--gold-light);margin-bottom:6px;" id="playerQMeta">第 1 / 7 題（100 分）</div>
-      <h2 id="playerQTitle" style="margin:0 0 12px;font-size:clamp(20px,4.5vw,28px);font-weight:900;"></h2>
-      <div class="grid-2" id="playerOpts"></div>
-
-      <div class="row" style="margin-top:12px;">
-        <button class="btn btn-red" id="submitBtn" onclick="submitAnswer()">送出本題作答</button>
+      <div id="playerWaitBox" class="wait-box">
+        <div style="font-size:24px;font-weight:900;color:var(--gold-light);">✅ 已完成報到，請等主持人開考</div>
+        <div style="margin-top:8px;color:#d4d4d8;">主持人正在確認現場人數，按下「正式開始考題」後你的畫面會自動跳出第 1 題。</div>
       </div>
-      <div id="playerFeedback" class="note-box hidden"></div>
+
+      <div id="playerQuizBox" class="hidden">
+        <div style="font-weight:900;color:var(--gold-light);margin-bottom:6px;" id="playerQMeta">第 1 / 7 題（100 分）</div>
+        <h2 id="playerQTitle" style="margin:0 0 12px;font-size:clamp(20px,4.5vw,28px);font-weight:900;"></h2>
+        <div class="grid-2" id="playerOpts"></div>
+        <div class="row" style="margin-top:12px;">
+          <button class="btn btn-red" id="submitBtn" onclick="submitAnswer()">送出本題作答</button>
+        </div>
+        <div id="playerFeedback" class="note-box hidden"></div>
+      </div>
     </section>
 
-    <!-- 警專校歌提詞機 -->
+    <!-- 4. 最終排名榜 -->
+    <section id="view-leaderboard" class="card hidden">
+      <div class="row" style="justify-content:space-between;">
+        <h2 style="margin:0;font-size:26px;font-weight:900;color:var(--gold-light);">🏆 榮退特考最終排名</h2>
+        <div class="row" style="flex:0 0 auto;">
+          <button class="nav-btn gold" onclick="switchView('singing')">🎤 唱警專校歌</button>
+          <button class="nav-btn" onclick="switchView('host')">↩ 回主持人</button>
+        </div>
+      </div>
+      <div id="leaderboardList" class="rank-list"></div>
+    </section>
+
+    <!-- 5. 警專校歌提詞機 -->
     <section id="view-singing" class="card hidden">
       <div class="row" style="justify-content:space-between;">
         <h2 style="margin:0;font-size:24px;font-weight:900;color:var(--gold-light);">🎤 警專校歌提詞機</h2>
-        <button class="nav-btn" onclick="switchView('host')">↩ 回主持人</button>
+        <button class="nav-btn" onclick="switchView('leaderboard')">↩ 回排名榜</button>
       </div>
       <div class="lyrics-box">警專健兒，意氣昂揚，
 精誠團結，志氣高昂。
@@ -255,14 +299,15 @@
       "偵查魂", "巡邏哥", "榮退一哥"
     ];
 
-    let roomCode = "RET-888";
+    let roomCode = "888";
+    let phase = "lobby"; // lobby | quiz | finished
     let qIdx = 0;
     let revealed = false;
     let pickedOpt = null;
     let answeredQ = -1;
     let myScore = 0;
     let myNick = "";
-    let roster = ALIAS_POOL.map(name => ({ name, score: 0 }));
+    let roster = []; // { name, score, checkedIn }
 
     let peer = null;
     let hostConns = [];
@@ -280,15 +325,20 @@
       return String(s).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
     }
 
+    function normalizeDigits(v) {
+      const cleaned = String(v || "").replace(/[^0-9]/g, "");
+      return cleaned || "888";
+    }
+
     function saveSession() {
       try {
-        localStorage.setItem("retire_quiz_session_" + roomCode, JSON.stringify({ myNick, myScore }));
+        localStorage.setItem("retire_quiz_num_" + roomCode, JSON.stringify({ myNick, myScore }));
       } catch (e) {}
     }
 
     function loadSession() {
       try {
-        const raw = localStorage.getItem("retire_quiz_session_" + roomCode);
+        const raw = localStorage.getItem("retire_quiz_num_" + roomCode);
         if (!raw) return;
         const data = JSON.parse(raw);
         if (data.myNick) myNick = data.myNick;
@@ -313,14 +363,18 @@
     function getShareUrl() {
       const base = (location.protocol === "http:" || location.protocol === "https:")
         ? (location.origin + location.pathname)
-        : "https://example.netlify.app/index.html";
-      return `${base}?room=${encodeURIComponent(roomCode)}&role=player`;
+        : "https://example.github.io/police-quiz/";
+      return `${base}?room=${encodeURIComponent(roomCode)}`;
     }
 
     function refreshRoom() {
-      roomCode = (document.getElementById("roomInput").value.trim() || "RET-888").toUpperCase();
-      document.getElementById("hostRoomBadge").textContent = "房間：" + roomCode;
-      document.getElementById("playerRoomBadge").textContent = "房間：" + roomCode;
+      const input = document.getElementById("roomInput");
+      const digits = input.value.replace(/[^0-9]/g, "");
+      if (input.value !== digits) input.value = digits;
+      roomCode = digits || "888";
+      document.getElementById("hostRoomBadge").textContent = "房號：" + roomCode;
+      document.getElementById("hostLobbyRoom").textContent = roomCode;
+      document.getElementById("playerRoomBadge").textContent = "房號：" + roomCode;
       const url = getShareUrl();
       document.getElementById("shareUrlText").textContent = url;
       document.getElementById("qrImg").src =
@@ -328,21 +382,22 @@
     }
 
     function randomRoom() {
-      document.getElementById("roomInput").value = "RET-" + Math.floor(100 + Math.random() * 900);
+      document.getElementById("roomInput").value = String(Math.floor(100 + Math.random() * 900));
       refreshRoom();
     }
 
     function copyShareUrl() {
       navigator.clipboard?.writeText(getShareUrl()).catch(() => {});
-      toast("已複製考生連結");
+      toast("已複製報到連結");
     }
 
     function switchView(v) {
-      ["setup", "host", "player", "singing"].forEach(id => {
+      ["setup", "host", "player", "leaderboard", "singing"].forEach(id => {
         document.getElementById("view-" + id).classList.toggle("hidden", id !== v);
       });
       if (v === "host") renderHost();
       if (v === "player") renderPlayer();
+      if (v === "leaderboard") renderLeaderboard();
     }
 
     function cleanupPeer() {
@@ -351,33 +406,46 @@
       if (peer) { try { peer.destroy(); } catch (e) {} peer = null; }
     }
 
+    function upsertRoster(name, deltaScore = 0) {
+      let item = roster.find(r => r.name === name);
+      if (!item) {
+        item = { name, score: 0 };
+        roster.push(item);
+      }
+      if (deltaScore) item.score += deltaScore;
+    }
+
     function startHostRoom() {
       refreshRoom();
       cleanupPeer();
-      const peerId = "retire-single-" + roomCode.toLowerCase();
-      document.getElementById("connStatus").textContent = "連線狀態：正在開啟主持人房間…";
+      phase = "lobby";
+      qIdx = 0;
+      revealed = false;
+      const peerId = "retire-num-" + roomCode;
+      document.getElementById("connStatus").textContent = `連線狀態：已開房號 ${roomCode}，等待大家報到…`;
       peer = new Peer(peerId);
 
       peer.on("open", () => {
-        document.getElementById("connStatus").textContent = "連線狀態：主持人已開房（" + roomCode + "）";
+        document.getElementById("connStatus").textContent = `連線狀態：主持人已開房 ${roomCode}（先報到再開考）`;
         switchView("host");
-        toast("房間已開啟，可讓大家掃 QR 進場");
+        toast(`房號 ${roomCode} 已開啟`);
       });
 
       peer.on("connection", (conn) => {
         hostConns.push(conn);
         updateHostPeerCount();
         conn.on("open", () => {
-          conn.send({ type: "sync", qIdx, revealed });
+          conn.send({ type: "sync", phase, qIdx, revealed, leaderboard: getSortedRoster() });
         });
         conn.on("data", (data) => {
-          if (data && data.type === "join" && data.nick) {
-            if (!roster.some(r => r.name === data.nick)) roster.push({ name: data.nick, score: 0 });
+          if (!data) return;
+          if (data.type === "join" && data.nick) {
+            upsertRoster(data.nick, 0);
             renderHostRoster();
+            updateHostPeerCount();
           }
-          if (data && data.type === "answer" && data.qIdx === qIdx && data.correct) {
-            const target = roster.find(r => r.name === data.nick);
-            if (target) target.score += QUESTIONS[qIdx].pts;
+          if (data.type === "answer" && data.qIdx === qIdx && data.correct) {
+            upsertRoster(data.nick, QUESTIONS[qIdx].pts);
             renderHostRoster();
           }
         });
@@ -388,22 +456,44 @@
       });
 
       peer.on("error", () => {
-        document.getElementById("connStatus").textContent = "連線狀態：需 HTTPS 託管或房號已被佔用";
+        document.getElementById("connStatus").textContent = "連線狀態：需 HTTPS 或房號已被佔用";
         switchView("host");
       });
     }
 
+    function getSortedRoster() {
+      return [...roster].sort((a, b) => b.score - a.score || a.name.localeCompare(b.name, "zh-Hant"));
+    }
+
     function updateHostPeerCount() {
       const alive = hostConns.filter(c => c.open).length;
-      document.getElementById("hostPeers").textContent = `已連線：${alive} 人`;
+      const total = Math.max(alive, roster.length);
+      document.getElementById("hostPeers").textContent = `已連線：${alive} 人 / 名單：${total} 人`;
     }
 
     function broadcastSync() {
-      const msg = { type: "sync", qIdx, revealed };
+      const msg = { type: "sync", phase, qIdx, revealed, leaderboard: getSortedRoster() };
       hostConns.forEach(c => { if (c.open) c.send(msg); });
     }
 
+    function hostStartQuiz() {
+      phase = "quiz";
+      qIdx = 0;
+      revealed = false;
+      renderHost();
+      broadcastSync();
+      toast("已正式開始第 1 題！");
+    }
+
+    function hostBackToLobby() {
+      phase = "lobby";
+      revealed = false;
+      renderHost();
+      broadcastSync();
+    }
+
     function hostStep(delta) {
+      phase = "quiz";
       qIdx = Math.max(0, Math.min(QUESTIONS.length - 1, qIdx + delta));
       revealed = false;
       renderHost();
@@ -412,7 +502,7 @@
 
     function hostNextAction() {
       if (qIdx < QUESTIONS.length - 1) hostStep(1);
-      else switchView("singing");
+      else hostFinishQuiz();
     }
 
     function hostReveal(sync) {
@@ -421,12 +511,23 @@
       if (sync) broadcastSync();
     }
 
+    function hostFinishQuiz() {
+      phase = "finished";
+      broadcastSync();
+      switchView("leaderboard");
+    }
+
     function renderHost() {
       const q = QUESTIONS[qIdx];
+      const phaseLabel = phase === "lobby" ? "階段：等待報到" : (phase === "finished" ? "階段：已結算排名" : "階段：考試中");
+      document.getElementById("hostPhaseBadge").textContent = phaseLabel;
       document.getElementById("hostQBadge").textContent = `第 ${qIdx + 1}/${QUESTIONS.length} 題・${q.pts} 分`;
+      document.getElementById("hostLobbyBox").classList.toggle("hidden", phase !== "lobby");
+      document.getElementById("hostQuizBox").classList.toggle("hidden", phase === "lobby");
+
       document.getElementById("hostQTitle").textContent = q.q;
       document.getElementById("hostNextBtn").textContent =
-        qIdx === QUESTIONS.length - 1 ? "🎤 進入警專校歌提詞機" : "下一題（同步考生）➡";
+        qIdx === QUESTIONS.length - 1 ? "🏆 結算並公布最終排名" : "下一題（同步考生）➡";
       const labels = ["A", "B", "C", "D"];
       document.getElementById("hostOpts").innerHTML = q.opts.map((o, i) => {
         const cls = revealed ? (i === q.ans ? "opt-correct" : "opt-dim") : "";
@@ -440,16 +541,18 @@
     }
 
     function renderHostRoster() {
-      document.getElementById("hostRoster").innerHTML = roster.map((p, i) =>
-        `<button class="chip" onclick="awardHost(${i})">${esc(p.name)}：${p.score}</button>`
-      ).join("");
+      const sorted = getSortedRoster();
+      document.getElementById("hostRoster").innerHTML = sorted.length
+        ? sorted.map(p => `<button class="chip" onclick="awardHost('${esc(p.name)}')">${esc(p.name)}：${p.score} 分</button>`).join("")
+        : `<span style="color:#a1a1aa;">尚無考生報到，可先讓大家輸入房號或掃 QR 進場</span>`;
     }
 
-    function awardHost(i) {
+    function awardHost(name) {
       const pts = QUESTIONS[qIdx].pts;
-      roster[i].score += pts;
+      upsertRoster(name, pts);
       renderHostRoster();
-      toast(`${roster[i].name} +${pts} 分`);
+      broadcastSync();
+      toast(`${name} +${pts} 分`);
     }
 
     function joinAsPlayer() {
@@ -457,6 +560,8 @@
       const raw = document.getElementById("nickInput").value.trim();
       myNick = raw || myNick || ("考生" + Math.floor(10 + Math.random() * 89));
       document.getElementById("playerNick").value = myNick;
+      loadSession();
+      if (!raw) document.getElementById("playerNick").value = myNick;
       saveSession();
       switchView("player");
       connectPlayerPeer();
@@ -473,36 +578,42 @@
 
     function connectPlayerPeer() {
       cleanupPeer();
-      const targetId = "retire-single-" + roomCode.toLowerCase();
-      document.getElementById("playerSyncState").textContent = "正在連線到主持人房間…";
+      const targetId = "retire-num-" + roomCode;
+      document.getElementById("playerSyncState").textContent = `正在連線到房號 ${roomCode}…`;
       peer = new Peer();
 
       peer.on("open", () => {
         const conn = peer.connect(targetId);
         playerConn = conn;
         conn.on("open", () => {
-          document.getElementById("playerSyncState").textContent = "✅ 已連線，主持人切題時會自動換題";
+          document.getElementById("playerSyncState").textContent = `✅ 已報到進房 ${roomCode}，等待主持人同步`;
           conn.send({ type: "join", nick: myNick });
         });
         conn.on("data", (msg) => {
-          if (msg && msg.type === "sync") {
-            const changed = msg.qIdx !== qIdx;
-            qIdx = msg.qIdx;
-            revealed = !!msg.revealed;
-            if (changed) pickedOpt = null;
-            renderPlayer();
-          }
+          if (!msg || msg.type !== "sync") return;
+          const changed = msg.qIdx !== qIdx || msg.phase !== phase;
+          phase = msg.phase || "lobby";
+          qIdx = msg.qIdx;
+          revealed = !!msg.revealed;
+          if (Array.isArray(msg.leaderboard)) roster = msg.leaderboard;
+          if (changed) pickedOpt = null;
+          if (phase === "finished") switchView("leaderboard");
+          else renderPlayer();
         });
       });
 
       peer.on("error", () => {
-        document.getElementById("playerSyncState").textContent = "⚠️ 尚未連上主持人（仍可先單機試答）";
+        document.getElementById("playerSyncState").textContent = `⚠️ 尚未連上房號 ${roomCode}（請確認主持人已開房）`;
       });
     }
 
     function renderPlayer() {
       const q = QUESTIONS[qIdx];
       document.getElementById("playerScoreBadge").textContent = `我的分數：${myScore} 分`;
+      const isWaiting = phase === "lobby";
+      document.getElementById("playerWaitBox").classList.toggle("hidden", !isWaiting);
+      document.getElementById("playerQuizBox").classList.toggle("hidden", isWaiting);
+
       document.getElementById("playerQMeta").textContent = `第 ${qIdx + 1} / ${QUESTIONS.length} 題（${q.pts} 分）`;
       document.getElementById("playerQTitle").textContent = q.q;
       const labels = ["A", "B", "C", "D"];
@@ -549,20 +660,33 @@
       renderPlayer();
     }
 
+    function renderLeaderboard() {
+      const sorted = getSortedRoster();
+      const medals = ["🥇", "🥈", "🥉"];
+      const listEl = document.getElementById("leaderboardList");
+      if (!sorted.length) {
+        listEl.innerHTML = `<div class="wait-box">目前尚無計分紀錄，可在主持人區點選名單加分或完成作答。</div>`;
+        return;
+      }
+      listEl.innerHTML = sorted.map((p, idx) => {
+        const cls = idx === 0 ? "top1" : (idx === 1 ? "top2" : (idx === 2 ? "top3" : ""));
+        const prefix = medals[idx] || `#${idx + 1}`;
+        return `<div class="rank-item ${cls}">
+          <span>${prefix} ${esc(p.name)}</span>
+          <span style="color:var(--gold-light);">${p.score} 分</span>
+        </div>`;
+      }).join("");
+    }
+
+    // 初始載入：一律先停在報到／數字房號頁（不自動跳出題目）
     const params = new URLSearchParams(location.search);
-    if (params.get("room")) document.getElementById("roomInput").value = params.get("room").toUpperCase();
+    if (params.get("room")) {
+      document.getElementById("roomInput").value = normalizeDigits(params.get("room"));
+    }
     refreshRoom();
     loadSession();
     if (myNick) document.getElementById("nickInput").value = myNick;
     renderQuickLogin();
-
-    if (params.get("role") === "player") {
-      switchView("player");
-      if (!myNick) myNick = ALIAS_POOL[Math.floor(Math.random() * ALIAS_POOL.length)];
-      document.getElementById("playerNick").value = myNick;
-      saveSession();
-      connectPlayerPeer();
-    }
   </script>
 </body>
 </html>
