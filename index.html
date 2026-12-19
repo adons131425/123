@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>退休不退嘴協會 ✕ 警界榮退特考（一鍵登入＋單一房間 QR）</title>
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+  <style>
+    :root {
+      --bg-dark: #121214;
+      --red-main: #b91c1c;
+      --red-dark: #7f1d1d;
+      --gold: #eab308;
+      --gold-light: #fef08a;
+      --text-main: #f8fafc;
+      --text-muted: #a1a1aa;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", "PingFang TC", sans-serif;
+      background: radial-gradient(circle at 50% 0%, #450a0a 0%, var(--bg-dark) 62%);
+      color: var(--text-main);
+    }
+    .hidden { display: none !important; }
+    header {
+      position: sticky; top: 0; z-index: 30;
+      background: linear-gradient(90deg, var(--red-dark) 0%, var(--red-main) 50%, var(--red-dark) 100%);
+      border-bottom: 3px solid var(--gold);
+      padding: 10px 12px;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.55);
+    }
+    .header-inner {
+      max-width: 960px; margin: 0 auto;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .brand { font-size: 18px; font-weight: 900; color: var(--gold-light); display: flex; align-items: center; gap: 8px; }
+    .badge {
+      background: var(--gold); color: #450a0a; font-size: 12px; font-weight: 900;
+      padding: 3px 9px; border-radius: 6px; white-space: nowrap;
+    }
+    .nav-btn {
+      background: rgba(20, 20, 24, 0.92); color: var(--gold-light);
+      border: 1px solid rgba(250, 204, 21, 0.7); border-radius: 12px;
+      padding: 8px 12px; font-size: 14px; font-weight: 800; cursor: pointer;
+    }
+    .nav-btn.gold { background: var(--gold); color: #450a0a; }
+    main { flex: 1; width: 100%; max-width: 960px; margin: 0 auto; padding: 14px 12px 32px; }
+    .card {
+      background: linear-gradient(155deg, #222229 0%, #151519 100%);
+      border: 2px solid var(--gold); border-radius: 22px; padding: 20px;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.65);
+    }
+    .gold-title {
+      margin: 4px 0 8px; font-size: clamp(26px, 5vw, 40px); font-weight: 900; text-align: center;
+      background: linear-gradient(180deg, #fef9c3 0%, #facc15 55%, #ca8a04 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .box { background: #121216; border: 1px solid #3f3f46; border-radius: 16px; padding: 14px; margin: 12px 0; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .row > * { flex: 1 1 160px; }
+    input {
+      width: 100%; background: #26262b; color: #fff; border: 1px solid #52525b;
+      border-radius: 12px; padding: 11px 12px; font-size: 15px; font-weight: 700;
+    }
+    .btn {
+      width: 100%; border-radius: 14px; padding: 13px 16px; font-size: 17px; font-weight: 900;
+      cursor: pointer; border: 2px solid transparent;
+    }
+    .btn-gold { background: linear-gradient(90deg, #eab308, #fde047, #eab308); color: #450a0a; border-color: #fef9c3; }
+    .btn-red { background: linear-gradient(90deg, #991b1b, #dc2626, #991b1b); color: var(--gold-light); border-color: var(--gold); }
+    .btn-dark { background: #27272a; color: var(--gold-light); border-color: rgba(250, 204, 21, 0.55); font-size: 15px; padding: 10px 14px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr; gap: 12px; }
+    @media (min-width: 640px) { .grid-2 { grid-template-columns: repeat(2, 1fr); gap: 14px; } }
+    .qr-box {
+      background: #fff; color: #111827; border-radius: 18px; padding: 16px; border: 3px solid var(--gold);
+      display: flex; flex-direction: column; align-items: center; text-align: center;
+    }
+    .qr-box img { width: 210px; height: 210px; display: block; border-radius: 8px; }
+    .chip-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .chip {
+      background: #27272a; border: 1px solid rgba(250, 204, 21, 0.55); color: #fef08a;
+      border-radius: 999px; padding: 8px 13px; font-size: 14px; font-weight: 800; cursor: pointer;
+    }
+    .chip.selected { background: var(--gold); color: #450a0a; border-color: #fff; }
+    .opt-card {
+      border-radius: 16px; padding: 16px; font-size: 19px; font-weight: 900;
+      border: 3px solid transparent; cursor: pointer; text-align: left;
+    }
+    .opt-0 { background: #dc2626; color: #fff; }
+    .opt-1 { background: #2563eb; color: #fff; }
+    .opt-2 { background: #eab308; color: #18181b; }
+    .opt-3 { background: #059669; color: #fff; }
+    .opt-selected { border-color: #fff; box-shadow: 0 0 0 3px var(--gold); }
+    .opt-correct { border-color: #fef9c3 !important; box-shadow: 0 0 22px rgba(250, 204, 21, 0.9); }
+    .opt-dim { opacity: 0.45; }
+    .note-box {
+      background: #2a0d0d; border: 2px solid var(--gold); border-radius: 16px;
+      padding: 14px; margin-top: 12px; font-size: 17px; font-weight: 800; color: #fef9c3;
+    }
+    .lyrics-box {
+      background: #09090b; border: 2px solid #dc2626; border-radius: 20px;
+      padding: 24px 16px; text-align: center; font-size: clamp(22px, 5vw, 32px);
+      font-weight: 900; line-height: 1.9; white-space: pre-line; margin-top: 12px;
+    }
+    .status-line { font-size: 13px; color: #fde047; font-weight: 800; }
+    .toast {
+      position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%);
+      background: var(--gold); color: #450a0a; font-weight: 900;
+      padding: 10px 18px; border-radius: 14px; border: 2px solid #fff; z-index: 60;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <span class="badge">一鍵登入</span>
+        <span>退休不退嘴協會榮退特考</span>
+      </div>
+      <div class="row" style="flex:0 0 auto;">
+        <button class="nav-btn" onclick="switchView('setup')">📱 房間 QR</button>
+        <button class="nav-btn" onclick="switchView('host')">🎛 主持人</button>
+        <button class="nav-btn gold" onclick="switchView('player')">✍️ 考生作答</button>
+        <button class="nav-btn" onclick="switchView('singing')">🎤 校歌</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- 單一房間設定＋QR＋一鍵登入 -->
+    <section id="view-setup" class="card">
+      <h1 class="gold-title">掃碼即進・點外號就登入</h1>
+      <div class="status-line" style="text-align:center;margin-bottom:12px;" id="connStatus">連線狀態：準備中</div>
+
+      <div class="grid-2">
+        <div>
+          <div class="box">
+            <div style="font-weight:900;color:var(--gold-light);margin-bottom:8px;">單一房間代碼（免帳號密碼）</div>
+            <div class="row">
+              <input id="roomInput" type="text" maxlength="16" value="RET-888" oninput="refreshRoom()" />
+              <button class="nav-btn gold" style="flex:0 0 auto;" onclick="randomRoom()">🎲 換房號</button>
+            </div>
+            <div class="row" style="margin-top:10px;">
+              <button class="btn btn-gold" onclick="startHostRoom()">🚀 我是主持人（開房＋同步）</button>
+              <button class="btn btn-dark" onclick="copyShareUrl()">📋 複製考生連結</button>
+            </div>
+          </div>
+
+          <div class="box">
+            <div style="font-weight:900;color:var(--gold-light);margin-bottom:8px;">一鍵選外號登入（13 位預設）</div>
+            <div class="chip-row" id="quickLoginChips"></div>
+            <div class="row" style="margin-top:10px;">
+              <input id="nickInput" type="text" maxlength="12" placeholder="或輸入自訂暱稱（可留空）" />
+              <button class="btn btn-red" style="flex:0 0 auto;width:auto;" onclick="joinAsPlayer()">直接進房</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="qr-box">
+          <div style="font-weight:900;margin-bottom:8px;">大家掃這張 QR 進同一個房間</div>
+          <img id="qrImg" alt="考場 QR Code" />
+          <div id="shareUrlText" style="margin-top:8px;font-size:12px;word-break:break-all;color:#374151;font-weight:700;"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 主持人控場 -->
+    <section id="view-host" class="card hidden">
+      <div class="row" style="justify-content:space-between;margin-bottom:10px;">
+        <div>
+          <span class="badge" id="hostRoomBadge">房間：RET-888</span>
+          <span class="badge" id="hostQBadge" style="margin-left:6px;">第 1/7 題・100 分</span>
+        </div>
+        <span class="status-line" id="hostPeers">已連線：0 人</span>
+      </div>
+
+      <h2 id="hostQTitle" style="margin:0 0 12px;font-size:clamp(21px,4.5vw,30px);font-weight:900;"></h2>
+      <div class="grid-2" id="hostOpts"></div>
+
+      <div class="box">
+        <div class="row" style="justify-content:space-between;margin-bottom:8px;">
+          <strong>👥 現場名單（點選加本題分數）</strong>
+          <button class="nav-btn gold" onclick="hostReveal(true)">💡 公佈正解並同步</button>
+        </div>
+        <div class="chip-row" id="hostRoster"></div>
+      </div>
+
+      <div id="hostNote" class="note-box hidden"></div>
+
+      <div class="grid-2" style="margin-top:12px;">
+        <button class="btn btn-dark" onclick="hostStep(-1)">⬅ 上一題</button>
+        <button class="btn btn-gold" id="hostNextBtn" onclick="hostNextAction()">下一題（同步考生）➡</button>
+      </div>
+    </section>
+
+    <!-- 考生作答 -->
+    <section id="view-player" class="card hidden">
+      <div class="row" style="justify-content:space-between;margin-bottom:10px;">
+        <span class="badge" id="playerRoomBadge">房間：RET-888</span>
+        <span class="badge" id="playerScoreBadge">我的分數：0 分</span>
+      </div>
+      <div class="status-line" style="margin-bottom:8px;" id="playerSyncState">等待主持人同步題目…</div>
+
+      <div class="box" style="margin-top:0;">
+        <div class="row">
+          <input id="playerNick" type="text" maxlength="12" placeholder="匿名暱稱" />
+          <button class="nav-btn gold" style="flex:0 0 auto;" onclick="updatePlayerNick()">更新暱稱</button>
+        </div>
+      </div>
+
+      <div style="font-weight:900;color:var(--gold-light);margin-bottom:6px;" id="playerQMeta">第 1 / 7 題（100 分）</div>
+      <h2 id="playerQTitle" style="margin:0 0 12px;font-size:clamp(20px,4.5vw,28px);font-weight:900;"></h2>
+      <div class="grid-2" id="playerOpts"></div>
+
+      <div class="row" style="margin-top:12px;">
+        <button class="btn btn-red" id="submitBtn" onclick="submitAnswer()">送出本題作答</button>
+      </div>
+      <div id="playerFeedback" class="note-box hidden"></div>
+    </section>
+
+    <!-- 警專校歌提詞機 -->
+    <section id="view-singing" class="card hidden">
+      <div class="row" style="justify-content:space-between;">
+        <h2 style="margin:0;font-size:24px;font-weight:900;color:var(--gold-light);">🎤 警專校歌提詞機</h2>
+        <button class="nav-btn" onclick="switchView('host')">↩ 回主持人</button>
+      </div>
+      <div class="lyrics-box">警專健兒，意氣昂揚，
+精誠團結，志氣高昂。
+勤學苦練，術德兼修，
+除暴安良，為國爭光！
+肩負重任，使命必達，
+社會安寧，百姓安康！</div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script>
+    const QUESTIONS = [
+      { q: "報警打 110，那打「118」是哪一個單位的專線？", opts: ["消防署", "海巡署", "移民署", "憲兵隊"], ans: 1, pts: 100, note: "118 是海巡署報案專線！" },
+      { q: "警專基本教練喊「立正」，雙手中指要貼緊哪裡？", opts: ["腰帶扣環", "褲縫線", "膝蓋外側", "槍套邊緣"], ans: 1, pts: 100, note: "中指貼緊褲縫、兩眼平視正前方！" },
+      { q: "警專內務棉被折「豆腐干」，折太爛最常被罰什麼？", opts: ["寫悔過書", "罰掃廁所", "罰站／重折", "扣考績"], ans: 2, pts: 100, note: "整床抱出去重折是共同回憶！" },
+      { q: "民國 80 年《社維法》上路前，以前警察常用的舊法叫什麼？", opts: ["《警械條例》", "《違警罰法》", "《動員戡亂法》", "《戶籍法》"], ans: 1, pts: 100, note: "《違警罰法》是時代眼淚！" },
+      { q: "《警械使用條例》中，員警腰帶基本配備包含哪一項？", opts: ["警銬（手銬）", "防彈盾牌", "催淚瓦斯", "巡邏箱"], ans: 0, pts: 120, note: "警棍、警槍與警銬是基本配備！" },
+      { q: "《刑事訴訟法》規定，無拘票時遇到哪種人可逕行逮捕？", opts: ["嫌疑人", "證人", "現行犯", "告發人"], ans: 2, pts: 120, note: "遇到現行犯可依法逕行逮捕！" },
+      { q: "壓軸校歌題！警專校歌第一句是哪一句？", opts: ["穿起制服走天涯", "警專健兒意氣昂揚", "維護治安保家園", "敬禮向前走"], ans: 1, pts: 150, note: "「警專健兒，意氣昂揚！」" }
+    ];
+    const ALIAS_POOL = [
+      "警專老同學", "學長好", "退休嘴砲王", "泡茶組長", "反詐先鋒",
+      "派出所傳奇", "海巡好兄弟", "不退嘴代表", "值班台長", "小隊長",
+      "偵查魂", "巡邏哥", "榮退一哥"
+    ];
+
+    let roomCode = "RET-888";
+    let qIdx = 0;
+    let revealed = false;
+    let pickedOpt = null;
+    let answeredQ = -1;
+    let myScore = 0;
+    let myNick = "";
+    let roster = ALIAS_POOL.map(name => ({ name, score: 0 }));
+
+    let peer = null;
+    let hostConns = [];
+    let playerConn = null;
+
+    function toast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => el.classList.add("hidden"), 2000);
+    }
+
+    function esc(s) {
+      return String(s).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+    }
+
+    function saveSession() {
+      try {
+        localStorage.setItem("retire_quiz_session_" + roomCode, JSON.stringify({ myNick, myScore }));
+      } catch (e) {}
+    }
+
+    function loadSession() {
+      try {
+        const raw = localStorage.getItem("retire_quiz_session_" + roomCode);
+        if (!raw) return;
+        const data = JSON.parse(raw);
+        if (data.myNick) myNick = data.myNick;
+        if (typeof data.myScore === "number") myScore = data.myScore;
+      } catch (e) {}
+    }
+
+    function renderQuickLogin() {
+      document.getElementById("quickLoginChips").innerHTML = ALIAS_POOL.map(name =>
+        `<button class="chip ${myNick === name ? "selected" : ""}" onclick="quickJoin('${esc(name)}')">${esc(name)}</button>`
+      ).join("");
+    }
+
+    function quickJoin(name) {
+      myNick = name;
+      document.getElementById("nickInput").value = name;
+      saveSession();
+      renderQuickLogin();
+      joinAsPlayer();
+    }
+
+    function getShareUrl() {
+      const base = (location.protocol === "http:" || location.protocol === "https:")
+        ? (location.origin + location.pathname)
+        : "https://example.netlify.app/index.html";
+      return `${base}?room=${encodeURIComponent(roomCode)}&role=player`;
+    }
+
+    function refreshRoom() {
+      roomCode = (document.getElementById("roomInput").value.trim() || "RET-888").toUpperCase();
+      document.getElementById("hostRoomBadge").textContent = "房間：" + roomCode;
+      document.getElementById("playerRoomBadge").textContent = "房間：" + roomCode;
+      const url = getShareUrl();
+      document.getElementById("shareUrlText").textContent = url;
+      document.getElementById("qrImg").src =
+        "https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=" + encodeURIComponent(url);
+    }
+
+    function randomRoom() {
+      document.getElementById("roomInput").value = "RET-" + Math.floor(100 + Math.random() * 900);
+      refreshRoom();
+    }
+
+    function copyShareUrl() {
+      navigator.clipboard?.writeText(getShareUrl()).catch(() => {});
+      toast("已複製考生連結");
+    }
+
+    function switchView(v) {
+      ["setup", "host", "player", "singing"].forEach(id => {
+        document.getElementById("view-" + id).classList.toggle("hidden", id !== v);
+      });
+      if (v === "host") renderHost();
+      if (v === "player") renderPlayer();
+    }
+
+    function cleanupPeer() {
+      hostConns = [];
+      playerConn = null;
+      if (peer) { try { peer.destroy(); } catch (e) {} peer = null; }
+    }
+
+    function startHostRoom() {
+      refreshRoom();
+      cleanupPeer();
+      const peerId = "retire-single-" + roomCode.toLowerCase();
+      document.getElementById("connStatus").textContent = "連線狀態：正在開啟主持人房間…";
+      peer = new Peer(peerId);
+
+      peer.on("open", () => {
+        document.getElementById("connStatus").textContent = "連線狀態：主持人已開房（" + roomCode + "）";
+        switchView("host");
+        toast("房間已開啟，可讓大家掃 QR 進場");
+      });
+
+      peer.on("connection", (conn) => {
+        hostConns.push(conn);
+        updateHostPeerCount();
+        conn.on("open", () => {
+          conn.send({ type: "sync", qIdx, revealed });
+        });
+        conn.on("data", (data) => {
+          if (data && data.type === "join" && data.nick) {
+            if (!roster.some(r => r.name === data.nick)) roster.push({ name: data.nick, score: 0 });
+            renderHostRoster();
+          }
+          if (data && data.type === "answer" && data.qIdx === qIdx && data.correct) {
+            const target = roster.find(r => r.name === data.nick);
+            if (target) target.score += QUESTIONS[qIdx].pts;
+            renderHostRoster();
+          }
+        });
+        conn.on("close", () => {
+          hostConns = hostConns.filter(c => c !== conn);
+          updateHostPeerCount();
+        });
+      });
+
+      peer.on("error", () => {
+        document.getElementById("connStatus").textContent = "連線狀態：需 HTTPS 託管或房號已被佔用";
+        switchView("host");
+      });
+    }
+
+    function updateHostPeerCount() {
+      const alive = hostConns.filter(c => c.open).length;
+      document.getElementById("hostPeers").textContent = `已連線：${alive} 人`;
+    }
+
+    function broadcastSync() {
+      const msg = { type: "sync", qIdx, revealed };
+      hostConns.forEach(c => { if (c.open) c.send(msg); });
+    }
+
+    function hostStep(delta) {
+      qIdx = Math.max(0, Math.min(QUESTIONS.length - 1, qIdx + delta));
+      revealed = false;
+      renderHost();
+      broadcastSync();
+    }
+
+    function hostNextAction() {
+      if (qIdx < QUESTIONS.length - 1) hostStep(1);
+      else switchView("singing");
+    }
+
+    function hostReveal(sync) {
+      revealed = true;
+      renderHost();
+      if (sync) broadcastSync();
+    }
+
+    function renderHost() {
+      const q = QUESTIONS[qIdx];
+      document.getElementById("hostQBadge").textContent = `第 ${qIdx + 1}/${QUESTIONS.length} 題・${q.pts} 分`;
+      document.getElementById("hostQTitle").textContent = q.q;
+      document.getElementById("hostNextBtn").textContent =
+        qIdx === QUESTIONS.length - 1 ? "🎤 進入警專校歌提詞機" : "下一題（同步考生）➡";
+      const labels = ["A", "B", "C", "D"];
+      document.getElementById("hostOpts").innerHTML = q.opts.map((o, i) => {
+        const cls = revealed ? (i === q.ans ? "opt-correct" : "opt-dim") : "";
+        return `<button class="opt-card opt-${i} ${cls}" onclick="hostReveal(true)">${labels[i]}. ${esc(o)}</button>`;
+      }).join("");
+      const nb = document.getElementById("hostNote");
+      nb.textContent = "💡 " + q.note;
+      nb.classList.toggle("hidden", !revealed);
+      renderHostRoster();
+      updateHostPeerCount();
+    }
+
+    function renderHostRoster() {
+      document.getElementById("hostRoster").innerHTML = roster.map((p, i) =>
+        `<button class="chip" onclick="awardHost(${i})">${esc(p.name)}：${p.score}</button>`
+      ).join("");
+    }
+
+    function awardHost(i) {
+      const pts = QUESTIONS[qIdx].pts;
+      roster[i].score += pts;
+      renderHostRoster();
+      toast(`${roster[i].name} +${pts} 分`);
+    }
+
+    function joinAsPlayer() {
+      refreshRoom();
+      const raw = document.getElementById("nickInput").value.trim();
+      myNick = raw || myNick || ("考生" + Math.floor(10 + Math.random() * 89));
+      document.getElementById("playerNick").value = myNick;
+      saveSession();
+      switchView("player");
+      connectPlayerPeer();
+    }
+
+    function updatePlayerNick() {
+      const raw = document.getElementById("playerNick").value.trim();
+      myNick = raw || ("考生" + Math.floor(10 + Math.random() * 89));
+      saveSession();
+      renderQuickLogin();
+      if (playerConn && playerConn.open) playerConn.send({ type: "join", nick: myNick });
+      toast("已更新暱稱：" + myNick);
+    }
+
+    function connectPlayerPeer() {
+      cleanupPeer();
+      const targetId = "retire-single-" + roomCode.toLowerCase();
+      document.getElementById("playerSyncState").textContent = "正在連線到主持人房間…";
+      peer = new Peer();
+
+      peer.on("open", () => {
+        const conn = peer.connect(targetId);
+        playerConn = conn;
+        conn.on("open", () => {
+          document.getElementById("playerSyncState").textContent = "✅ 已連線，主持人切題時會自動換題";
+          conn.send({ type: "join", nick: myNick });
+        });
+        conn.on("data", (msg) => {
+          if (msg && msg.type === "sync") {
+            const changed = msg.qIdx !== qIdx;
+            qIdx = msg.qIdx;
+            revealed = !!msg.revealed;
+            if (changed) pickedOpt = null;
+            renderPlayer();
+          }
+        });
+      });
+
+      peer.on("error", () => {
+        document.getElementById("playerSyncState").textContent = "⚠️ 尚未連上主持人（仍可先單機試答）";
+      });
+    }
+
+    function renderPlayer() {
+      const q = QUESTIONS[qIdx];
+      document.getElementById("playerScoreBadge").textContent = `我的分數：${myScore} 分`;
+      document.getElementById("playerQMeta").textContent = `第 ${qIdx + 1} / ${QUESTIONS.length} 題（${q.pts} 分）`;
+      document.getElementById("playerQTitle").textContent = q.q;
+      const labels = ["A", "B", "C", "D"];
+      document.getElementById("playerOpts").innerHTML = q.opts.map((o, i) => {
+        const sel = pickedOpt === i ? "opt-selected" : "";
+        const rev = revealed ? (i === q.ans ? "opt-correct" : "opt-dim") : "";
+        return `<button class="opt-card opt-${i} ${sel} ${rev}" onclick="pickOpt(${i})">${labels[i]}. ${esc(o)}</button>`;
+      }).join("");
+      const already = answeredQ === qIdx;
+      const btn = document.getElementById("submitBtn");
+      btn.disabled = already;
+      btn.textContent = already ? "本題已送出" : "送出本題作答";
+      const fb = document.getElementById("playerFeedback");
+      if (revealed) {
+        fb.textContent = `💡 正解 ${labels[q.ans]}：${q.note}`;
+        fb.classList.remove("hidden");
+      } else {
+        fb.classList.add("hidden");
+      }
+    }
+
+    function pickOpt(i) {
+      if (answeredQ === qIdx) return;
+      pickedOpt = i;
+      renderPlayer();
+    }
+
+    function submitAnswer() {
+      if (pickedOpt === null) { toast("請先選一個選項"); return; }
+      if (answeredQ === qIdx) return;
+      answeredQ = qIdx;
+      const q = QUESTIONS[qIdx];
+      const correct = pickedOpt === q.ans;
+      if (correct) {
+        myScore += q.pts;
+        saveSession();
+      }
+      if (playerConn && playerConn.open) {
+        playerConn.send({ type: "answer", qIdx, nick: myNick, correct });
+      }
+      const fb = document.getElementById("playerFeedback");
+      fb.textContent = correct ? `🎉 答對！+${q.pts} 分` : `❌ 已送出，等主持人公佈正解`;
+      fb.classList.remove("hidden");
+      renderPlayer();
+    }
+
+    const params = new URLSearchParams(location.search);
+    if (params.get("room")) document.getElementById("roomInput").value = params.get("room").toUpperCase();
+    refreshRoom();
+    loadSession();
+    if (myNick) document.getElementById("nickInput").value = myNick;
+    renderQuickLogin();
+
+    if (params.get("role") === "player") {
+      switchView("player");
+      if (!myNick) myNick = ALIAS_POOL[Math.floor(Math.random() * ALIAS_POOL.length)];
+      document.getElementById("playerNick").value = myNick;
+      saveSession();
+      connectPlayerPeer();
+    }
+  </script>
+</body>
+</html>
